@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Converta imagens em pixel art, arte em bits e padrões de crochê." />
+    <title>Pixeliza — imagem para bits e crochê</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Pixeliza, início">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>pixeliza<span class="brand-dot">.</span></span>
+        </a>
+        <p class="topbar-copy">Imagem para pixel art, bits e crochê</p>
+        <button class="ghost-button" id="newImageButton" type="button">Nova imagem</button>
+      </header>
+
+      <section class="workspace" aria-label="Editor de imagem pixelada">
+        <aside class="controls" aria-label="Configurações">
+          <div class="control-heading">
+            <p class="eyebrow">ESTÚDIO</p>
+            <h1>Transforme em <em>pixels.</em></h1>
+            <p>Monte uma arte nítida, uma matriz de bits ou um gráfico pronto para criar.</p>
+          </div>
+
+          <label class="upload-card" id="dropZone" for="imageInput">
+            <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" />
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <span class="upload-label">Enviar imagem</span>
+            <span class="upload-hint">PNG, JPG, WEBP ou SVG</span>
+          </label>
+
+          <div class="setting-group">
+            <label for="modeSelect">Estilo de conversão</label>
+            <select id="modeSelect">
+              <option value="pixel">Pixel art colorida</option>
+              <option value="bits">Bits · preto e branco</option>
+              <option value="crochet">Padrão para crochê</option>
+            </select>
+          </div>
+
+          <div class="setting-group range-group">
+            <div class="setting-label"><label for="detailRange">Resolução da grade</label><output id="detailValue" for="detailRange">48 px</output></div>
+            <input id="detailRange" type="range" min="12" max="120" value="48" />
+            <div class="range-help"><span>Mais blocos</span><span>Mais detalhe</span></div>
+          </div>
+
+          <div class="setting-group range-group" id="colorsGroup">
+            <div class="setting-label"><label for="colorsRange">Cores da paleta</label><output id="colorsValue" for="colorsRange">8 cores</output></div>
+            <input id="colorsRange" type="range" min="2" max="24" value="8" />
+          </div>
+
+          <div class="setting-group adjustments">
+            <p>Ajustes</p>
+            <div class="compact-range">
+              <label for="brightnessRange">Brilho</label>
+              <input id="brightnessRange" type="range" min="-50" max="50" value="0" />
+              <output id="brightnessValue" for="brightnessRange">0</output>
+            </div>
+            <div class="compact-range">
+              <label for="contrastRange">Contraste</label>
+              <input id="contrastRange" type="range" min="-50" max="50" value="8" />
+              <output id="contrastValue" for="contrastRange">+8</output>
+            </div>
+            <div class="compact-range">
+              <label for="saturationRange">Saturação</label>
+              <input id="saturationRange" type="range" min="-100" max="100" value="0" />
+              <output id="saturationValue" for="saturationRange">0</output>
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle-row"><span>Aplicar dithering<small>Cria transições pontilhadas</small></span><input id="ditherToggle" type="checkbox" /><b aria-hidden="true"></b></label>
+            <label class="toggle-row"><span>Mostrar grade<small>Útil para seguir o padrão</small></span><input id="gridToggle" type="checkbox" /><b aria-hidden="true"></b></label>
+          </div>
+
+          <button class="reset-button" id="resetButton" type="button">↺ Restaurar ajustes</button>
+        </aside>
+
+        <section class="stage" aria-label="Prévia da transformação">
+          <div class="stage-toolbar">
+            <div class="mode-indicator"><span></span><strong id="modeTitle">Pixel art colorida</strong><small id="gridInfo">—</small></div>
+            <div class="zoom-control" aria-label="Tamanho da prévia">
+              <button id="zoomOut" type="button" aria-label="Diminuir prévia">−</button>
+              <span id="zoomValue">100%</span>
+              <button id="zoomIn" type="button" aria-label="Aumentar prévia">+</button>
+            </div>
+          </div>
+
+          <div class="canvas-panel">
+            <div class="canvas-empty" id="emptyState">
+              <span class="empty-pixels" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <h2>Sua arte começa aqui</h2>
+              <p>Envie uma imagem para criar uma versão em pixels.</p>
+              <button id="emptyUploadButton" type="button">Escolher imagem</button>
+            </div>
+            <div class="canvas-wrap hidden" id="canvasWrap">
+              <canvas id="resultCanvas" aria-label="Imagem pixelizada resultante"></canvas>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <p id="imageMeta">Aguardando uma imagem</p>
+            <p class="privacy-note">Processamento feito no seu navegador</p>
+          </div>
+        </section>
+
+        <aside class="export-panel" aria-label="Paleta e exportação">
+          <div class="palette-head">
+            <div>
+              <p class="eyebrow">PALETA</p>
+              <h2 id="paletteHeading">Cores usadas</h2>
+            </div>
+            <span class="palette-total" id="paletteTotal">0</span>
+          </div>
+          <div class="palette-list" id="paletteList" aria-live="polite">
+            <p class="palette-empty">A sua paleta aparecerá aqui.</p>
+          </div>
+
+          <div class="export-actions">
+            <button class="primary-button" id="downloadPng" type="button" disabled>Baixar PNG <span>↓</span></button>
+            <button class="secondary-button" id="downloadCsv" type="button" disabled>Baixar matriz CSV <span>↓</span></button>
+          </div>
+          <p class="export-note" id="exportNote">O CSV organiza o padrão por linhas e cores.</p>
+        </aside>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
